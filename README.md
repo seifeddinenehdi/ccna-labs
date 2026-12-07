@@ -20,10 +20,19 @@ Device models in this guide use Packet Tracer names (2911 routers, 3650 L3 switc
                      VLAN10  VLAN20        VLAN30   VLAN20
 ```
 
+## How this was built
+
+The lab design, documentation and reference configs were drafted with AI assistance.
+I built, configured, verified, broke and troubleshot the network myself in Cisco Packet Tracer.
+My own work (screenshots, saved `.pkt` file, troubleshooting notes) is recorded in
+[`build-log.md`](build-log.md) and in the `evidence/` folder.
+
 ## Repository layout
 
 | Path | Contents |
 |------|----------|
+| `build-log.md` | My build diary: progress per phase, problems hit and how I fixed them |
+| `evidence/` | Screenshots, show-command output and the saved Packet Tracer `.pkt` file |
 | `docs/requirements.md` | The lab specification: functional + security requirements, hardware/software list |
 | `docs/topology.md` | Physical cabling table, logical (L2/L3) design, VLAN and STP design |
 | `docs/addressing-plan.md` | Full IPv4/IPv6 addressing, DHCP scopes, NAT mappings |
