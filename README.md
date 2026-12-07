@@ -1,12 +1,5 @@
-# CCNA Enterprise Network Lab (200-301 aligned)
-
-A complete, build-from-scratch lab that exercises nearly every **configurable** topic on the
-Cisco CCNA 200-301 blueprint in one realistic two-site topology: an HQ campus, a branch
-office, and an ISP.
-
-You can build it in **Cisco Packet Tracer 8.x** (free), **GNS3/EVE-NG**, or **Cisco CML**.
 Device models in this guide use Packet Tracer names (2911 routers, 3650 L3 switch,
-2960 access switches); interface names are the only thing you may need to adjust elsewhere.
+2960 access switches).
 
 ```
                          ( INTERNET  Lo0 192.0.2.1 )
