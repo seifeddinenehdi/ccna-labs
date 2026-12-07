@@ -1,0 +1,30 @@
+! ===================== ISP (Cisco 2911) =====================
+! Paste from privileged EXEC: configure terminal, then paste.
+hostname ISP
+no ip domain-lookup
+enable secret Class123!
+service password-encryption
+banner motd # ISP - simulated Internet provider #
+!
+ipv6 unicast-routing
+!
+interface GigabitEthernet0/0
+ description To-R1-ACME
+ ip address 203.0.113.1 255.255.255.252
+ ipv6 address FE80::99 link-local
+ ipv6 address 2001:DB8:ACAD:F::1/64
+ no shutdown
+!
+interface Loopback0
+ description Simulated-Internet-Host
+ ip address 192.0.2.1 255.255.255.255
+ ipv6 address 2001:DB8:FFFF::1/128
+!
+! Acme's public block (used for static NAT) is routed to R1.
+! Note: NO route to 10.0.0.0/8 - private addresses must be translated.
+ip route 198.51.100.0 255.255.255.248 203.0.113.2
+ipv6 route 2001:DB8:ACAD::/48 2001:DB8:ACAD:F::2
+!
+line con 0
+ logging synchronous
+end

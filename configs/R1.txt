@@ -1,0 +1,113 @@
+! ===================== R1 - HQ edge (Cisco 2911) =====================
+hostname R1
+no ip domain-lookup
+ip domain-name acme.lab
+ip name-server 10.10.30.10
+enable secret Class123!
+service password-encryption
+service timestamps log datetime msec
+username admin privilege 15 secret Cisco123!
+banner motd # AUTHORIZED ACCESS ONLY - Acme Corp R1 #
+login block-for 120 attempts 3 within 60
+clock timezone UTC 0
+!
+! ---------- SSH ----------
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+!
+ipv6 unicast-routing
+lldp run
+!
+! ---------- Interfaces ----------
+interface GigabitEthernet0/0
+ description To-ISP
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:ACAD:F::2/64
+ no cdp enable
+ no lldp transmit
+ no lldp receive
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description To-SW1-Gi1/0/24
+ ip address 10.0.0.1 255.255.255.252
+ ip nat inside
+ ip ospf network point-to-point
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description WAN-To-R2
+ ip address 10.0.0.5 255.255.255.252
+ ip nat inside
+ ip ospf network point-to-point
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:ACAD:12::1/64
+ no shutdown
+!
+! ---------- Routing ----------
+router ospf 1
+ router-id 1.1.1.1
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.0.0.4 0.0.0.3 area 0
+ default-information originate
+!
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+ipv6 route ::/0 2001:DB8:ACAD:F::1
+ipv6 route 2001:DB8:ACAD:40::/64 2001:DB8:ACAD:12::2
+!
+! ---------- DHCP server (HQ, relayed by SW1) ----------
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp excluded-address 10.10.20.1 10.10.20.10
+ip dhcp pool HQ-SALES
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 10.10.30.10
+ domain-name acme.lab
+ip dhcp pool HQ-ENG
+ network 10.10.20.0 255.255.255.0
+ default-router 10.10.20.1
+ dns-server 10.10.30.10
+ domain-name acme.lab
+!
+! ---------- NAT ----------
+ip access-list standard NAT_INSIDE
+ permit 10.0.0.0 0.255.255.255
+ip nat inside source list NAT_INSIDE interface GigabitEthernet0/0 overload
+ip nat inside source static 10.10.30.10 198.51.100.2
+!
+! ---------- Management ACL / services ----------
+ip access-list standard MGMT_ONLY
+ permit 10.10.99.0 0.0.0.15
+ permit 10.20.99.0 0.0.0.15
+ permit 10.10.20.0 0.0.0.255
+ deny any log
+!
+ip access-list standard SNMP_MGRS
+ permit 10.10.99.0 0.0.0.15
+ permit 10.20.99.0 0.0.0.15
+snmp-server community CCNA-RO RO SNMP_MGRS
+snmp-server location HQ-MDF
+snmp-server contact noc@acme.lab
+!
+ntp master 3
+logging host 10.10.30.10
+logging trap informational
+!
+line con 0
+ login local
+ logging synchronous
+ exec-timeout 10 0
+line vty 0 4
+ access-class MGMT_ONLY in
+ login local
+ transport input ssh
+ exec-timeout 10 0
+line vty 5 15
+ access-class MGMT_ONLY in
+ login local
+ transport input ssh
+end
